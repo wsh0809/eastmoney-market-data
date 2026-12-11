@@ -5,3 +5,7 @@ coverage/
 reports/
 public/dashboard.js
 .DS_Store
+data/
+
+# Private user portfolio
+config/holdings.json

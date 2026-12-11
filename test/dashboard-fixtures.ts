@@ -3,6 +3,35 @@ import { batchConfigSchema, type ConfigLoadResult } from '../src/batch-config.ts
 import { createEastmoneyClient } from '../src/eastmoney.ts';
 import { createIntradayClient } from '../src/intraday.ts';
 import { payloadWithRow, quoteRow } from './fixtures.ts';
+import type { DailyBar, History, ResearchClient } from '../src/research.ts';
+import type { MarketContextClient } from '../src/market-context.ts';
+
+export const contextFixtureClient: MarketContextClient = {
+  getContext: async () => ({ announcements: [], announcementsCheckedAt: new Date(dashboardNow).toISOString(),
+    minutes: [], etf: null, sources: [], gaps: [] }),
+};
+
+export function historicalBars(): DailyBar[] {
+  const dates: string[] = [];
+  const day = new Date('2026-10-30T00:00:00Z');
+  while (dates.length < 80) {
+    if (day.getUTCDay() !== 0 && day.getUTCDay() !== 6) dates.unshift(day.toISOString().slice(0, 10));
+    day.setUTCDate(day.getUTCDate() - 1);
+  }
+  return dates.map((date, index) => ({ date, open: index + 1, close: index + 1,
+    high: index + 2, low: Math.max(0.5, index), volumeLots: 100, turnoverYuan: 10000 * (index + 1) }));
+}
+export function historicalFixture(): History<DailyBar> {
+  return { code: '600127', name: '金健米业', sourceUrl: 'https://example.com/history',
+    fetchedAt: new Date(dashboardNow).toISOString(), bars: historicalBars() };
+}
+export const researchFixtureClient: ResearchClient = {
+  getDaily: async () => ({ success: true, data: historicalFixture() }),
+  getBenchmark: async () => ({ success: true, data: { ...historicalFixture(), code: '000300', name: '沪深300',
+    bars: historicalBars().map(bar => ({ ...bar, open: 100, close: 100, high: 101, low: 99 })) } }),
+  getFundHistory: async () => ({ success: true, data: { ...historicalFixture(),
+    bars: historicalBars().map(bar => ({ date: bar.date, mainNetYuan: 1000 })) } }),
+};
 
 export const dashboardNow = quoteRow.f124 * 1000;
 export const dashboardConfig = batchConfigSchema.parse({ stocks: [{ symbol: quoteRow.f12, label: quoteRow.f14 }] });

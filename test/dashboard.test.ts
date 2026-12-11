@@ -7,7 +7,7 @@ import { DASHBOARD_REFRESH_MS, dashboardResponseSchema } from '../src/dashboard-
 import { createEastmoneyClient } from '../src/eastmoney.ts';
 import { createHttpServer } from '../src/http-server.ts';
 import { failure } from '../src/result.ts';
-import { dashboardConfig, dashboardIntraday, dashboardNow, dashboardSnapshot, readDashboardConfig } from './dashboard-fixtures.ts';
+import { dashboardConfig, dashboardIntraday, dashboardNow, dashboardSnapshot, readDashboardConfig, researchFixtureClient, contextFixtureClient } from './dashboard-fixtures.ts';
 import { payloadWithRow } from './fixtures.ts';
 
 describe('30 秒行情采集服务', () => {
@@ -17,6 +17,7 @@ describe('30 秒行情采集服务', () => {
     let now = dashboardNow;
     let calls = 0;
     const service = createDashboardService({
+      researchClient: researchFixtureClient, contextClient: contextFixtureClient, archive: null,
       now: () => now, readConfig: readDashboardConfig,
       snapshotClient: { getSnapshot: async () => { calls++; return { success: true, data: snapshot }; } },
       intradayClient: { getIntraday: async () => ({ success: true, data: intraday }) },
@@ -42,6 +43,7 @@ describe('30 秒行情采集服务', () => {
     let fail = false;
     let now = dashboardNow;
     const service = createDashboardService({
+      researchClient: researchFixtureClient, contextClient: contextFixtureClient, archive: null,
       now: () => now, readConfig: readDashboardConfig,
       snapshotClient: { getSnapshot: async () => fail ? failure('UPSTREAM_UNAVAILABLE', 'Test network failure') : { success: true, data: snapshot } },
       intradayClient: { getIntraday: async () => fail ? failure('UPSTREAM_UNAVAILABLE', 'Test network failure') : { success: true, data: intraday } },
@@ -74,6 +76,7 @@ describe('30 秒行情采集服务', () => {
     const queried: string[] = [];
     const waits: number[] = [];
     const service = createDashboardService({
+      researchClient: researchFixtureClient, contextClient: contextFixtureClient, archive: null,
       now: () => dashboardNow, wait: async ms => { waits.push(ms); },
       readConfig: async () => ({ success: true, data: { config, directory: '/test', path: '/test/stocks.json' } }),
       snapshotClient: { getSnapshot: async symbol => {
@@ -102,6 +105,7 @@ describe('Web 页面及看板接口', () => {
     const snapshot = await dashboardSnapshot();
     const intraday = await dashboardIntraday();
     const service = createDashboardService({
+      researchClient: researchFixtureClient, contextClient: contextFixtureClient, archive: null,
       now: () => dashboardNow, readConfig: readDashboardConfig,
       snapshotClient: { getSnapshot: async () => ({ success: true, data: snapshot }) },
       intradayClient: { getIntraday: async () => ({ success: true, data: intraday }) },
@@ -129,6 +133,9 @@ describe('Web 页面及看板接口', () => {
       assert.ok(parsed.success && parsed.data.success);
       assert.equal(parsed.data.data.summary.total, dashboardConfig.stocks.length);
       assert.equal((await fetch(`${base}/api/quote?symbol=600127`)).status, 200);
+      const storage = await fetch(`${base}/api/storage`);
+      assert.equal(storage.status, 200);
+      assert.deepEqual(await storage.json(), { success: true, data: { enabled: false, directory: null, format: 'json-v1', issues: [] } });
     } finally {
       server.closeAllConnections();
       await new Promise<void>((resolve, reject) => server.close(error => error ? reject(error) : resolve()));

@@ -17,7 +17,7 @@
     {
       "symbol": "600519",
       "label": "贵州茅台",
-      "enabled": true,
+      "enabled": false,
       "basicInfo": {
         "name": "贵州茅台",
         "market": "SH",
@@ -30,7 +30,7 @@
     {
       "symbol": "000001",
       "label": "平安银行",
-      "enabled": true,
+      "enabled": false,
       "basicInfo": {
         "name": "平安银行",
         "market": "SZ",
@@ -103,6 +103,19 @@
         "industry": null,
         "source": "eastmoney",
         "fetchedAt": "2026-11-02T06:05:51.190Z"
+      }
+    },
+    {
+      "symbol": "159941",
+      "label": "纳指ETF广发",
+      "enabled": true,
+      "basicInfo": {
+        "name": "纳指ETF广发",
+        "market": "SZ",
+        "securityType": "etf",
+        "industry": null,
+        "source": "eastmoney",
+        "fetchedAt": "2026-12-03T05:37:57.652Z"
       }
     }
   ],

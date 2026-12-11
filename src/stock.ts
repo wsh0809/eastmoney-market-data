@@ -7,6 +7,11 @@ export const marketSchema = z.enum(['SH', 'SZ', 'BJ']);
 export type Market = z.infer<typeof marketSchema>;
 export type Stock = { code: string; market: Market; secid: string };
 
+export function isEtfSymbol(input: unknown): boolean {
+  const stock = resolveStock(input);
+  return stock.success && stock.data.code.startsWith('159');
+}
+
 export function resolveStock(input: unknown): Result<Stock> {
   const parsed = stockSymbolSchema.safeParse(input);
   if (!parsed.success) {
